@@ -1,0 +1,29 @@
+name: Daily GitHub Engagement Cron
+
+on:
+  schedule:
+    # Runs at 04:00 UTC (09:30 AM IST) and 14:00 UTC (07:30 PM IST) every day
+    - cron: '0 4,14 * * *'
+  workflow_dispatch: # Allows manual trigger anytime from GitHub Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  engagement-push:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run engagement sync
+        run: |
+          python3 scripts/auto_engagement.py
