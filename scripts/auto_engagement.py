@@ -40,6 +40,18 @@ def main():
     now_iso = now.isoformat()
     now_str = now.strftime("%Y-%m-%d %H:%M:%S")
 
+    # Configure git author
+    run_cmd('git config user.name "Eswar0108"')
+    run_cmd('git config user.email "tejeswar3962@gmail.com"')
+
+    # Pull latest changes before touching any files
+    run_cmd("git fetch origin main")
+    pull_res = run_cmd("git pull --rebase origin main")
+    if pull_res.returncode != 0:
+        print("[WARN] Rebase failed, attempting to reset to origin/main...")
+        run_cmd("git rebase --abort")
+        run_cmd("git reset --hard origin/main")
+
     # Load existing data
     data = {}
     if ACTIVITY_FILE.exists():
@@ -63,17 +75,8 @@ def main():
 
     print(f"[{now_str}] Updated activity.json (Ping #{count})")
 
-    # Configure git author if not set
-    run_cmd('git config user.name "Eswar0108"')
-    run_cmd('git config user.email "tejeswar3962@gmail.com"')
-
-    # Pull latest changes rebase
-    pull_res = run_cmd("git pull --rebase origin main")
-    if pull_res.returncode != 0:
-        print("[WARN] git pull returned non-zero, continuing...")
-
-    # Stage activity.json
-    run_cmd("git add activity.json")
+    # Stage activity.json & any script changes
+    run_cmd("git add activity.json scripts/")
 
     # Commit
     commit_msg = f"chore(activity): automated engagement sync [{now.strftime('%Y-%m-%d')}]"
