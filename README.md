@@ -46,3 +46,5 @@
 <p align="center">
   <i>"Build things that solve real problems."</i>
 </p>
+
+<!-- Continuous delivery & activity sync active -->
